@@ -1,9 +1,11 @@
 | Tabela | Skala | Problem | Jak sprawdzono | Decyzja |
 |---|---|---|---|---|
 | orders | 8 wierszy | Status 'delivered', lecz brak daty dostawy lub nadania | `WHERE order_status = 'delivered' AND order_delivered_customer_date IS NULL` | Wykluczyć z analizy czasu dostawy. Zostawić w ogólnej analizie liczby zamówień |
-
 | orders | 6 wierszy | Status 'canceled', i jednocześnie jest data dostawy | `WHERE order_status = 'canceled' AND order_delivered_customer_date IS NOT NULL` | Wykluczyć z analizy czasu dostawy. Zostawić w ogólnej analizie liczby zamówień |
-
 | orders | 1359 wierszy | Data nadania wcześniejsza niż data zatwierdzenia płatności | ` WHERE order_approved_at > order_delivered_carrier_date` | Zostawić w tabeli zamówień, oznaczyć i uwzględnić jako ryzyko zaniżenia średniej w analizie etapu przekazania (do wyjaśnienia ze źródłem danych) |
-
-| orders | 360 wierszy | Czas dostawy dłuższy o ponad 30 dni od zakładanego czasu dostawy | `WHERE order_delivered_customer_date > DATEADD(day, 30, order_estimated_delivery_date) AND order_status = 'delivered'` |Zostawić (realne opóźnienia, nie błąd danych), w raportowaniu pokazywać średnią razem z medianą i P90, aby ograniczyć wpływ skrajnych wartości | 
+| orders | 360 wierszy | Czas dostawy dłuższy o ponad 30 dni od zakładanego czasu dostawy | `WHERE order_delivered_customer_date > DATEADD(day, 30, order_estimated_delivery_date) AND order_status = 'delivered'` |Zostawić (realne opóźnienia, nie błąd danych), w raportowaniu pokazywać średnią razem z medianą i P90, aby ograniczyć wpływ skrajnych wartości |
+| order_payments| 9 wierszy | Płatności o wartości 0 - vouchery oraz "not_defined" | `WHERE payment_value = 0` | Zostawić i uwzględnić w typie płatności |
+|order_reviews | 551 wierszy | Liczba zamówień z recenzją to: 98 673, a liczba samych recenzji: 99 224, co daje 551 nadmiarowych recenzji | `SELECT COUNT(*) AS recenzje, COUNT(DISTINCT order_id) AS zamowienia_z_recenzja` | Zostawić tylko najnowsze recenzje (ROW_NUMBER) |
+| order_reviews | 58274 wierszy | Zamówienia bez komentarza tekstowego | `SUM(CASE WHEN review_comment_message IS NULL THEN 1 ELSE 0 END) AS wartosc_null, SUM(CASE WHEN review_comment_message = '' THEN 1 ELSE 0 END) AS pusty_tekst` | Analizować ocenę liczbową, pominąć treść tekstową |
+| products | 610 wierszy | Brak przypisanej kategorii | `WHERE product_category_name IS NULL` | Zastąpić etykietą "unknown" |
+| orders / order_payments | 1 wiersz | Zamówenie z statusem "delivered", bez rekordu płatności | `LEFT JOIN dbo.order_payments p ON p.order_id = o.order_id WHERE p.order_id IS NULL` | Zostawić w analizie dostaw. Stosować `LEFT JOIN` przy łączeniu z płatnościami (tłumaczy różnicę 99 441 vs 99 440 wierszy) |
