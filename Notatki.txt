@@ -1,2 +1,7 @@
 Hipoteza:
 Spóźnienia rosną na początku roku
+
+z_spozniona
+ROWS: 99441
+COUNT: 96470
+SUM: 7826

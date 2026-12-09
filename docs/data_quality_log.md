@@ -9,3 +9,4 @@
 | order_reviews | 58274 wierszy | Zamówienia bez komentarza tekstowego | `SUM(CASE WHEN review_comment_message IS NULL THEN 1 ELSE 0 END) AS wartosc_null, SUM(CASE WHEN review_comment_message = '' THEN 1 ELSE 0 END) AS pusty_tekst` | Analizować ocenę liczbową, pominąć treść tekstową |
 | products | 610 wierszy | Brak przypisanej kategorii | `WHERE product_category_name IS NULL` | Zastąpić etykietą "unknown" |
 | orders / order_payments | 1 wiersz | Zamówenie z statusem "delivered", bez rekordu płatności | `LEFT JOIN dbo.order_payments p ON p.order_id = o.order_id WHERE p.order_id IS NULL` | Zostawić w analizie dostaw. Stosować `LEFT JOIN` przy łączeniu z płatnościami (tłumaczy różnicę 99 441 vs 99 440 wierszy) |
+| v_orders_xl | 6 wierszy | Status "canceled" i data dostawy | `WHERE dni_transportu IS NOT NULL AND czy_spozniona IS NULL` | Wyłączyć z metryki spóźnień, zostawić w bazie i oznaczyć. Skala bez wpływu na średni czas transportu i kontrole krzyżowe |
