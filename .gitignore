@@ -241,3 +241,7 @@ Thumbs.db
 .vscode/
 # --- Sekrety ---
 .env
+
+# --- Pliki Excela z pełnymi danymi ---
+*.xlsx
+!reports/*_lite.xlsx
