@@ -5,3 +5,13 @@ z_spozniona
 ROWS: 99441
 COUNT: 96470
 SUM: 7826
+
+orders	99441
+order_items	112650
+order_payments	103886
+order_reviews	99224
+customers	99441
+sellers	3095
+products	32951
+geolocation	1000163
+category_translation	71

@@ -10,3 +10,4 @@
 | products | 610 wierszy | Brak przypisanej kategorii | `WHERE product_category_name IS NULL` | Zastąpić etykietą "unknown" |
 | orders / order_payments | 1 wiersz | Zamówenie z statusem "delivered", bez rekordu płatności | `LEFT JOIN dbo.order_payments p ON p.order_id = o.order_id WHERE p.order_id IS NULL` | Zostawić w analizie dostaw. Stosować `LEFT JOIN` przy łączeniu z płatnościami (tłumaczy różnicę 99 441 vs 99 440 wierszy) |
 | v_orders_xl | 6 wierszy | Status "canceled" i data dostawy | `WHERE dni_transportu IS NOT NULL AND czy_spozniona IS NULL` | Wyłączyć z metryki spóźnień, zostawić w bazie i oznaczyć. Skala bez wpływu na średni czas transportu i kontrole krzyżowe |
+| products - category_translation | 13 wierszy | Produkty bez kategori tłumaczenia, relacja bez tłumaczenia | `WHERE p.product_category_name IS NOT NULL AND t.product_category_name IS NULL` | W widokach używam `COALESCE(tłumaczenie, oryginał, 'unknown')` |
